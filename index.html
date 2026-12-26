@@ -1,39 +1,55 @@
-<!doctype html>
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123b35">
-<title>إدارة بطاقات NFC</title>
+<title>نظام إدارة بطاقات NFC</title>
 <style>
 :root{--bg:#f3f6f5;--card:#fff;--ink:#17332e;--muted:#667873;--green:#176b55;--line:#dce6e2;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
-header{background:linear-gradient(135deg,#123b35,#1b7059);color:white;padding:22px 16px 26px}
-header .wrap,main{max-width:900px;margin:auto}h1{font-size:23px;margin:0 0 7px}header p{margin:0;color:#d9ebe5;font-size:13px;line-height:1.7}
-main{padding:14px}.tabs{display:flex;gap:8px;overflow:auto;margin:0 0 13px}
-.tab{border:1px solid var(--line);background:white;border-radius:10px;padding:11px 14px;font-weight:bold;color:var(--ink);white-space:nowrap}
-.tab.active{background:var(--green);color:white;border-color:var(--green)}
-.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:13px;box-shadow:0 3px 12px #17332e08}
-h2{font-size:17px;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted);font-weight:bold}
-input,select{width:100%;padding:12px;border:1px solid #cbd9d3;border-radius:9px;background:white;font:inherit;font-size:14px;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#123b35,#1b7059);color:#fff;padding:23px 16px}
+header .wrap,main{max-width:960px;margin:auto}
+h1{font-size:23px;margin:0 0 8px}
+header p{margin:0;color:#d9ebe5;font-size:13px;line-height:1.8}
+main{padding:15px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 15px;font-weight:bold;color:var(--ink);white-space:nowrap}
+.tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #17332e08}
+h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}
+label{font-size:12px;color:var(--muted);font-weight:bold}
+input{width:100%;padding:12px;border:1px solid #cbd9d3;border-radius:9px;background:#fff;font:inherit;font-size:14px;color:var(--ink)}
 button{border:0;border-radius:10px;padding:12px 14px;font:inherit;font-weight:bold;cursor:pointer}
-.primary{background:var(--green);color:white}.secondary{background:#e9f1ed;color:var(--ink)}.danger{background:#fff0ee;color:var(--red)}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.actions button{flex:1;min-width:135px}
-.status{padding:12px;border-radius:10px;background:#edf4f1;color:#36594f;font-size:13px;line-height:1.7;margin:10px 0}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:var(--green);color:#fff}.secondary{background:#e9f1ed;color:var(--ink)}.danger{background:#fff0ee;color:var(--red)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.actions button{flex:1;min-width:145px}
+.status{padding:12px;border-radius:10px;background:#edf4f1;color:#36594f;font-size:13px;line-height:1.8;margin:11px 0}
 .status.error{background:#fff0ee;color:var(--red)}.status.good{background:#e9f7ef;color:#176b3c}
-.small{font-size:12px;color:var(--muted);line-height:1.7}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.small{font-size:12px;color:var(--muted);line-height:1.8}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 .stat{background:#f3f7f5;border-radius:10px;padding:12px}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--muted)}
-.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px;min-width:700px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right}th{background:#f2f6f4}
-.hidden{display:none!important}.check{display:flex;align-items:center;gap:8px;font-size:13px}.check input{width:auto}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px;min-width:740px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:#f2f6f4}.hidden{display:none!important}
+.check{display:flex;align-items:center;gap:8px;font-size:13px}.check input{width:auto}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}h1{font-size:20px}.actions button{min-width:100%}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>نظام إدارة بطاقات NFC</h1><p>كتابة بيانات البطاقة، قراءة بياناتها، وتسجيل تاريخ ووقت كل عملية على هذا الهاتف.</p></div></header>
+<header><div class="wrap">
+<h1>نظام إدارة بطاقات NFC</h1>
+<p>إصدار البطاقات وقراءة بياناتها وتسجيل تاريخ ووقت القراءة وتصدير السجلات إلى ملف يفتح في Excel.</p>
+</div></header>
 <main>
-<nav class="tabs">
+<nav class="tabs" aria-label="أقسام التطبيق">
 <button class="tab active" data-tab="write">إصدار بطاقة</button>
 <button class="tab" data-tab="read">قراءة بطاقة</button>
 <button class="tab" data-tab="logs">سجل القراءات</button>
@@ -50,10 +66,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <div class="field"><label for="center">مركز التدريب</label><input id="center" placeholder="اسم المركز"></div>
 <div class="field"><label for="specialty">التخصص / القسم</label><input id="specialty" placeholder="مثال: كهرباء السيارات"></div>
 <div class="field"><label for="issueDate">تاريخ إصدار البطاقة</label><input id="issueDate" type="date"></div>
-<div class="field"><label for="cardCode">الرقم التعريفي الداخلي</label><input id="cardCode" placeholder="يُنشأ تلقائياً إن تركته فارغاً"></div>
+<div class="field"><label for="cardCode">الرقم التعريفي الداخلي</label><input id="cardCode" placeholder="يُنشأ تلقائياً إذا تركته فارغاً"></div>
 </div>
-<div class="status">ضع بطاقة NFC قابلة للكتابة ومتوافقة مع NDEF خلف الهاتف، ثم اضغط كتابة البطاقة. الكتابة تستبدل محتوى NDEF السابق على البطاقة.</div>
-<div class="actions"><button class="primary" id="writeBtn">كتابة البيانات على البطاقة</button><button class="secondary" id="clearForm">تفريغ الحقول</button></div>
+<div class="status">ضع بطاقة NFC قابلة للكتابة ومتوافقة مع NDEF خلف الهاتف، ثم اضغط «كتابة البيانات على البطاقة». ستُستبدل سجلات NDEF الموجودة على البطاقة.</div>
+<div class="actions">
+<button class="primary" id="writeBtn">كتابة البيانات على البطاقة</button>
+<button class="secondary" id="clearForm">تفريغ الحقول</button>
+</div>
 <div id="writeStatus" class="status" aria-live="polite">جاهز لإصدار بطاقة.</div>
 </div>
 </section>
@@ -61,8 +80,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <section id="read" class="panel">
 <div class="card">
 <h2>قراءة بطاقة NFC</h2>
-<p class="small">ابدأ القراءة ثم قرّب البطاقة من ظهر الهاتف. يجب أن يكون NFC مفعّلاً في إعدادات الهاتف.</p>
-<div class="actions"><button class="primary" id="readBtn">ابدأ قراءة بطاقة</button><button class="secondary" id="stopBtn">إيقاف القراءة</button></div>
+<p class="small">اضغط «ابدأ قراءة بطاقة» ثم قرّب البطاقة من ظهر الهاتف. اترك صفحة القراءة مفتوحة حتى تكتمل العملية.</p>
+<div class="actions">
+<button class="primary" id="readBtn">ابدأ قراءة بطاقة</button>
+<button class="secondary" id="stopBtn">إيقاف القراءة</button>
+</div>
 <div id="readStatus" class="status" aria-live="polite">لم تبدأ القراءة بعد.</div>
 <div id="readResult" class="hidden">
 <h2>البيانات المقروءة</h2><div id="readFields" class="grid"></div>
@@ -73,10 +95,20 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <section id="logs" class="panel">
 <div class="card">
 <h2>سجل عمليات القراءة</h2>
-<div class="stats"><div class="stat"><b id="logCount">0</b><span>إجمالي عمليات القراءة</span></div><div class="stat"><b id="cardCount">0</b><span>عدد البطاقات المختلفة</span></div></div>
-<div class="actions"><button class="primary" id="exportBtn">تصدير إلى Excel (CSV)</button><button class="secondary" id="backupBtn">نسخة احتياطية JSON</button><button class="danger" id="deleteBtn">مسح جميع السجلات</button></div>
-<p class="small">كل قراءة ناجحة تُسجّل في صف مستقل، حتى عند قراءة البطاقة نفسها أكثر من مرة.</p>
-<div class="tablewrap"><table><thead><tr><th>م</th><th>معرف البطاقة الداخلي</th><th>الاسم</th><th>الرقم الوظيفي</th><th>الرقم الوطني</th><th>المركز</th><th>التخصص</th><th>التاريخ</th><th>الوقت</th></tr></thead><tbody id="logBody"><tr><td colspan="9">لا توجد سجلات بعد.</td></tr></tbody></table></div>
+<div class="stats">
+<div class="stat"><b id="logCount">0</b><span>إجمالي عمليات القراءة</span></div>
+<div class="stat"><b id="cardCount">0</b><span>عدد البطاقات المختلفة</span></div>
+</div>
+<div class="actions">
+<button class="primary" id="exportBtn">تصدير إلى Excel (CSV)</button>
+<button class="secondary" id="backupBtn">نسخة احتياطية JSON</button>
+<button class="danger" id="deleteBtn">مسح جميع السجلات</button>
+</div>
+<p class="small">كل قراءة ناجحة تُسجّل في صف مستقل، حتى عند قراءة البطاقة نفسها أكثر من مرة. ملف CSV بترميز UTF-8 ويمكن فتحه باستخدام Excel.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>م</th><th>معرف البطاقة الداخلي</th><th>الاسم</th><th>الرقم الوظيفي</th><th>الرقم الوطني</th><th>المركز</th><th>التخصص</th><th>التاريخ</th><th>الوقت</th></tr></thead>
+<tbody id="logBody"><tr><td colspan="9">لا توجد سجلات بعد.</td></tr></tbody>
+</table></div>
 </div>
 </section>
 
@@ -84,41 +116,298 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <div class="card">
 <h2>إعدادات الخصوصية والتخزين</h2>
 <label class="check"><input type="checkbox" id="storeNational"> تضمين الرقم الوطني في سجل الهاتف وملف التصدير</label>
-<p class="small">عند إلغاء الخيار، يظل الرقم الوطني قابلاً للكتابة على البطاقة وقراءته وعرضه، لكنه لا يُحفظ ضمن سجل القراءات المحلي أو ملف التصدير.</p>
-<div class="status">التخزين محلي في متصفح هذا الهاتف (Local Storage). لن تنتقل السجلات تلقائياً إلى هاتف آخر، وقد تُفقد عند مسح بيانات المتصفح أو حذف بيانات الموقع. صدّر نسخة احتياطية دورياً.</div>
-<div class="status">تنبيه: تطبيق Web NFC في Chrome على Android يقرأ ويكتب سجلات NDEF فقط. لا يعرض UID الحقيقي للبطاقة ولا يقرأ القطاعات المحمية أو كل أنواع البطاقات.</div>
+<p class="small">عند إلغاء الخيار، لا يُحفظ الرقم الوطني ضمن سجل القراءات المحلي أو ملف التصدير. يظل ممكناً قراءته وعرضه إذا كان موجوداً على البطاقة.</p>
+<div class="status">تُحفظ السجلات محلياً في متصفح هذا الهاتف. لن تنتقل تلقائياً إلى هاتف آخر، وقد تُفقد عند مسح بيانات المتصفح. صدّر نسخة احتياطية دورياً.</div>
+<div class="status">مهم: Web NFC يعمل عادةً على Chrome في Android عبر HTTPS ومع هاتف يدعم NFC. يقرأ ويكتب سجلات NDEF فقط، ولا يتيح قراءة UID الحقيقي أو القطاعات المحمية في البطاقات.</div>
 </div>
 </section>
-<footer>نسخة أولية تعمل على Android + Chrome عبر اتصال HTTPS.</footer>
+<footer>نسخة تعمل على Android + Chrome عبر اتصال HTTPS وبطاقة NDEF متوافقة.</footer>
 </main>
+
 <script>
+'use strict';
 const $ = id => document.getElementById(id);
-const STORAGE_KEY = 'nfc_card_manager_logs_v1';
-let reader = null, scanActive = false, logs = loadLogs(), lastPayload = null;
-function loadLogs(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch(e){return []}}
-function saveLogs(){localStorage.setItem(STORAGE_KEY,JSON.stringify(logs));renderLogs()}
-function setStatus(id,msg,type=''){const el=$(id);el.textContent=msg;el.className='status '+type}
-function localDateTime(){const d=new Date();return {date:d.toLocaleDateString('en-CA'),time:d.toLocaleTimeString('en-GB')}}
-function makeCode(){return 'CARD-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase()}
-function showTab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id))}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-function nfcAvailable(){return 'NDEFReader' in window && window.isSecureContext}
-function requireNfc(statusId){if(!nfcAvailable()){setStatus(statusId,'هذه الصفحة لا تستطيع استخدام Web NFC هنا. افتحها في Chrome على هاتف Android عبر رابط HTTPS، وتأكد من دعم الهاتف لـ NFC.','error');return false}return true}
-function formData(){const cardCode=$('cardCode').value.trim()||makeCode();$('cardCode').value=cardCode;return {schema:'training-card-v1',cardCode,fullName:$('fullName').value.trim(),employeeNo:$('employeeNo').value.trim(),nationalId:$('nationalId').value.trim(),center:$('center').value.trim(),specialty:$('specialty').value.trim(),issueDate:$('issueDate').value||''}}
-function recordText(record){try{return record.data?new TextDecoder(record.encoding||'utf-8').decode(record.data):''}catch(e){return ''}}
-$('writeBtn').addEventListener('click',async()=>{
- if(!requireNfc('writeStatus'))return;
- const data=formData();if(!data.fullName){setStatus('writeStatus','يرجى إدخال الاسم الكامل أولاً.','error');return}
- try{const ndef=new NDEFReader();await ndef.write({records:[{recordType:'mime',mediaType:'application/json',data:JSON.stringify(data)}]});setStatus('writeStatus','تمت كتابة بيانات '+data.fullName+' بنجاح. يمكنك الآن اختبار البطاقة من تبويب القراءة.','good')}
- catch(e){setStatus('writeStatus','تعذرت الكتابة: '+(e.message||e)+' . تأكد من تقريب البطاقة وعدم حمايتها من الكتابة.','error')}
+const STORAGE_KEY = 'nfc_card_manager_logs_v2';
+let activeReader = null;
+let scanActive = false;
+let logs = loadLogs();
+
+function loadLogs(){
+  try {
+    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(value) ? value : [];
+  } catch (_) { return []; }
+}
+function saveLogs(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    renderLogs();
+  } catch (e) {
+    setStatus('readStatus', 'تعذر حفظ السجل في الهاتف: ' + (e.message || e), 'error');
+  }
+}
+function setStatus(id, message, type=''){
+  const el = $(id);
+  el.textContent = message;
+  el.className = 'status ' + type;
+}
+function localDateTime(){
+  const d = new Date();
+  return {
+    date: d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'),
+    time: String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ':' + String(d.getSeconds()).padStart(2,'0')
+  };
+}
+function makeCode(){
+  return 'CARD-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2,6).toUpperCase();
+}
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+function nfcAvailable(){
+  return window.isSecureContext && ('NDEFReader' in window);
+}
+function requireNfc(statusId){
+  if (!nfcAvailable()){
+    setStatus(statusId, 'ميزة NFC غير متاحة هنا. افتح الصفحة في Chrome على هاتف Android عبر رابط HTTPS، وتأكد من تفعيل NFC ودعم الهاتف له.', 'error');
+    return false;
+  }
+  return true;
+}
+function formData(){
+  const cardCode = $('cardCode').value.trim() || makeCode();
+  $('cardCode').value = cardCode;
+  return {
+    schema: 'training-card-v1',
+    cardCode,
+    fullName: $('fullName').value.trim(),
+    employeeNo: $('employeeNo').value.trim(),
+    nationalId: $('nationalId').value.trim(),
+    center: $('center').value.trim(),
+    specialty: $('specialty').value.trim(),
+    issueDate: $('issueDate').value || ''
+  };
+}
+
+/* إصلاح الكتابة: نحول JSON إلى Uint8Array بواسطة TextEncoder.
+   هذا هو النوع المقبول في data لسجل MIME ضمن Web NFC. */
+$('writeBtn').addEventListener('click', async () => {
+  if (!requireNfc('writeStatus')) return;
+  const card = formData();
+  if (!card.fullName){
+    setStatus('writeStatus', 'يرجى إدخال الاسم الكامل أولاً.', 'error');
+    return;
+  }
+  const button = $('writeBtn');
+  button.disabled = true;
+  setStatus('writeStatus', 'جهّز البطاقة وقرّبها من ظهر الهاتف...');
+  try {
+    const jsonText = JSON.stringify(card);
+    const bytes = new TextEncoder().encode(jsonText);
+    const ndef = new NDEFReader();
+    await ndef.write({
+      records: [{
+        recordType: 'mime',
+        mediaType: 'application/json',
+        data: bytes
+      }]
+    });
+    setStatus('writeStatus', 'تمت كتابة بيانات ' + card.fullName + ' بنجاح. انتقل إلى تبويب «قراءة بطاقة» لاختبارها.', 'good');
+  } catch (e) {
+    let message = e && e.message ? e.message : String(e);
+    if (e && e.name === 'NotAllowedError') message = 'لم يُسمح بالوصول إلى NFC. تحقق من إذن الموقع وتفعيل NFC.';
+    if (e && e.name === 'NotSupportedError') message = 'الهاتف أو البطاقة لا يدعمان صيغة الكتابة المطلوبة.';
+    if (e && e.name === 'NotReadableError') message = 'تعذرت الكتابة إلى البطاقة. أبعدها ثم أعد تقريبها، وتأكد أنها غير مقفلة ضد الكتابة.';
+    setStatus('writeStatus', 'تعذرت الكتابة: ' + message, 'error');
+  } finally {
+    button.disabled = false;
+  }
 });
-$('clearForm').addEventListener('click',()=>{['fullName','employeeNo','nationalId','center','specialty','issueDate','cardCode'].forEach(id=>$(id).value='');setStatus('writeStatus','تم تفريغ الحقول.')});
+
+$('clearForm').addEventListener('click', () => {
+  ['fullName','employeeNo','nationalId','center','specialty','issueDate','cardCode'].forEach(id => $(id).value = '');
+  setStatus('writeStatus', 'تم تفريغ الحقول.');
+});
+
+function decodeRecord(record){
+  try {
+    if (!record.data) return '';
+    return new TextDecoder(record.encoding || 'utf-8').decode(record.data);
+  } catch (_) { return ''; }
+}
 function parseNdef(event){
- let found=null, raw=[];
- for(const rec of event.message.records){
-  if(rec.recordType==='mime'&&rec.mediaType==='application/json'){const s=recordText(rec);try{found=JSON.parse(s)}catch(e){raw.push(s)}}
-  else if(rec.recordType==='text'){raw.push(recordText(rec))}
-  else if(rec.recordType==='url'){raw.push(recordText(rec))}
+  let found = null;
+  const rawParts = [];
+  for (const rec of event.message.records){
+    if (rec.recordType === 'mime' && rec.mediaType === 'application/json'){
+      const text = decodeRecord(rec);
+      try { found = JSON.parse(text); }
+      catch (_) { rawParts.push(text); }
+    } else if (rec.recordType === 'text' || rec.recordType === 'url'){
+      rawParts.push(decodeRecord(rec));
+    } else {
+      rawParts.push('[سجل ' + rec.recordType + ']');
+    }
+  }
+  if (!found && rawParts.length){
+    const text = rawParts.join('\n');
+    try { found = JSON.parse(text); }
+    catch (_) {
+      found = {
+        schema: 'unstructured',
+        cardCode: 'غير متاح',
+        fullName: '',
+        employeeNo: '',
+        nationalId: '',
+        center: '',
+        specialty: '',
+        issueDate: '',
+        rawContent: text
+      };
+    }
+  }
+  return {data: found, raw: rawParts.join('\n')};
+}
+function renderRead(data, raw){
+  const labels = [
+    ['معرف البطاقة الداخلي','cardCode'],
+    ['الاسم','fullName'],
+    ['الرقم الوظيفي','employeeNo'],
+    ['الرقم الوطني','nationalId'],
+    ['المركز','center'],
+    ['التخصص','specialty'],
+    ['تاريخ الإصدار','issueDate']
+  ];
+  $('readFields').innerHTML = '';
+  labels.forEach(([label,key]) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'field';
+    const title = document.createElement('label');
+    title.textContent = label;
+    const value = document.createElement('div');
+    value.textContent = data && data[key] ? data[key] : '—';
+    value.style.cssText = 'padding:10px;background:#f3f7f5;border-radius:8px;min-height:38px';
+    wrap.append(title, value);
+    $('readFields').append(wrap);
+  });
+  if (raw){
+    const wrap = document.createElement('div');
+    wrap.className = 'field full';
+    const title = document.createElement('label');
+    title.textContent = 'محتوى إضافي';
+    const value = document.createElement('div');
+    value.textContent = raw;
+    value.style.cssText = 'padding:10px;background:#f3f7f5;border-radius:8px;white-space:pre-wrap';
+    wrap.append(title, value);
+    $('readFields').append(wrap);
+  }
+  $('readResult').classList.remove('hidden');
+}
+$('readBtn').addEventListener('click', async () => {
+  if (!requireNfc('readStatus') || scanActive) return;
+  try {
+    activeReader = new NDEFReader();
+    await activeReader.scan();
+    scanActive = true;
+    setStatus('readStatus', 'جاري البحث عن بطاقة... قرّب البطاقة من الهاتف.', 'good');
+    activeReader.onreading = event => {
+      const result = parseNdef(event);
+      if (!result.data){
+        setStatus('readStatus', 'تم اكتشاف البطاقة، لكن لم نعثر على بيانات قابلة للعرض.');
+        return;
+      }
+      renderRead(result.data, result.raw);
+      const dt = localDateTime();
+      logs.push({
+        cardCode: result.data.cardCode || 'غير متاح',
+        fullName: result.data.fullName || '',
+        employeeNo: result.data.employeeNo || '',
+        nationalId: $('storeNational').checked ? (result.data.nationalId || '') : '',
+        center: result.data.center || '',
+        specialty: result.data.specialty || '',
+        date: dt.date,
+        time: dt.time,
+        rawContent: result.raw || ''
+      });
+      saveLogs();
+      setStatus('readStatus', 'تمت القراءة وتسجيل العملية بتاريخ ' + dt.date + ' الساعة ' + dt.time + '.', 'good');
+    };
+    activeReader.onreadingerror = () => setStatus('readStatus', 'تعذرت قراءة محتوى البطاقة. أبعد البطاقة ثم قرّبها مرة أخرى.', 'error');
+  } catch (e) {
+    scanActive = false;
+    setStatus('readStatus', 'تعذر بدء القراءة: ' + (e.message || e), 'error');
+  }
+});
+$('stopBtn').addEventListener('click', () => {
+  if (activeReader && typeof activeReader.abort === 'function'){
+    try { activeReader.abort(); } catch (_) {}
+  }
+  activeReader = null;
+  scanActive = false;
+  setStatus('readStatus', 'تم إيقاف جلسة القراءة.');
+});
+
+function renderLogs(){
+  $('logCount').textContent = logs.length;
+  $('cardCount').textContent = new Set(logs.map(x => x.cardCode)).size;
+  const body = $('logBody');
+  body.innerHTML = '';
+  if (!logs.length){
+    body.innerHTML = '<tr><td colspan="9">لا توجد سجلات بعد.</td></tr>';
+    return;
+  }
+  logs.slice().reverse().forEach((r,i) => {
+    const tr = document.createElement('tr');
+    [logs.length-i,r.cardCode,r.fullName,r.employeeNo,r.nationalId,r.center,r.specialty,r.date,r.time].forEach(v => {
+      const td = document.createElement('td');
+      td.textContent = v == null ? '' : v;
+      tr.append(td);
+    });
+    body.append(tr);
+  });
+}
+function csvEscape(value){
+  return '"' + String(value == null ? '' : value).replace(/"/g,'""') + '"';
+}
+function download(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$('exportBtn').addEventListener('click', () => {
+  if (!logs.length){ alert('لا توجد سجلات لتصديرها.'); return; }
+  const headers = ['م','معرف البطاقة الداخلي','الاسم','الرقم الوظيفي','الرقم الوطني','المركز','التخصص','تاريخ القراءة','وقت القراءة','المحتوى الإضافي'];
+  const rows = logs.map((r,i) => [i+1,r.cardCode,r.fullName,r.employeeNo,r.nationalId,r.center,r.specialty,r.date,r.time,r.rawContent]);
+  const csv = '\uFEFF' + [headers,...rows].map(row => row.map(csvEscape).join(',')).join('\r\n');
+  download(new Blob([csv], {type:'text/csv;charset=utf-8'}), 'سجل_بطاقات_NFC.csv');
+});
+$('backupBtn').addEventListener('click', () => {
+  download(new Blob([JSON.stringify(logs,null,2)], {type:'application/json;charset=utf-8'}), 'نسخة_احتياطية_NFC.json');
+});
+$('deleteBtn').addEventListener('click', () => {
+  if (confirm('هل أنت متأكد من حذف جميع سجلات القراءة من هذا الهاتف؟')){
+    logs = [];
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    renderLogs();
+  }
+});
+renderLogs();
+</script>
+</body>
+</html>'''
+
+path = Path("/mnt/data/nfc_card_manager.html")
+path.write_text(html, encoding="utf-8")
+print(f"تم إنشاء الملف بنجاح: {path}\nالحجم: {path.stat().st_size:,} بايت")
+if(rec.recordType==='url'){raw.push(recordText(rec))}
   else raw.push('[سجل '+rec.recordType+']');
  }
  if(!found && raw.length){const text=raw.join('\n');try{found=JSON.parse(text)}catch(e){found={schema:'unstructured',cardCode:'غير متاح',fullName:'',employeeNo:'',nationalId:'',center:'',specialty:'',issueDate:'',rawContent:text}}}
