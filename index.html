@@ -1,6 +1,4 @@
-from pathlib import Path
-
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -204,6 +202,205 @@ $('writeBtn').addEventListener('click', async () => {
   const button = $('writeBtn');
   button.disabled = true;
   setStatus('writeStatus', 'جهّز البطاقة وقرّبها من ظهر الهاتف...');
+  try {
+    const jsonText = JSON.stringify(card);
+    const bytes = new TextEncoder().encode(jsonText);
+    const ndef = new NDEFReader();
+    await ndef.write({
+      records: [{
+        recordType: 'mime',
+        mediaType: 'application/json',
+        data: bytes
+      }]
+    });
+    setStatus('writeStatus', 'تمت كتابة بيانات ' + card.fullName + ' بنجاح. انتقل إلى تبويب «قراءة بطاقة» لاختبارها.', 'good');
+  } catch (e) {
+    let message = e && e.message ? e.message : String(e);
+    if (e && e.name === 'NotAllowedError') message = 'لم يُسمح بالوصول إلى NFC. تحقق من إذن الموقع وتفعيل NFC.';
+    if (e && e.name === 'NotSupportedError') message = 'الهاتف أو البطاقة لا يدعمان صيغة الكتابة المطلوبة.';
+    if (e && e.name === 'NotReadableError') message = 'تعذرت الكتابة إلى البطاقة. أبعدها ثم أعد تقريبها، وتأكد أنها غير مقفلة ضد الكتابة.';
+    setStatus('writeStatus', 'تعذرت الكتابة: ' + message, 'error');
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$('clearForm').addEventListener('click', () => {
+  ['fullName','employeeNo','nationalId','center','specialty','issueDate','cardCode'].forEach(id => $(id).value = '');
+  setStatus('writeStatus', 'تم تفريغ الحقول.');
+});
+
+function decodeRecord(record){
+  try {
+    if (!record.data) return '';
+    return new TextDecoder(record.encoding || 'utf-8').decode(record.data);
+  } catch (_) { return ''; }
+}
+function parseNdef(event){
+  let found = null;
+  const rawParts = [];
+  for (const rec of event.message.records){
+    if (rec.recordType === 'mime' && rec.mediaType === 'application/json'){
+      const text = decodeRecord(rec);
+      try { found = JSON.parse(text); }
+      catch (_) { rawParts.push(text); }
+    } else if (rec.recordType === 'text' || rec.recordType === 'url'){
+      rawParts.push(decodeRecord(rec));
+    } else {
+      rawParts.push('[سجل ' + rec.recordType + ']');
+    }
+  }
+  if (!found && rawParts.length){
+    const text = rawParts.join('\n');
+    try { found = JSON.parse(text); }
+    catch (_) {
+      found = {
+        schema: 'unstructured',
+        cardCode: 'غير متاح',
+        fullName: '',
+        employeeNo: '',
+        nationalId: '',
+        center: '',
+        specialty: '',
+        issueDate: '',
+        rawContent: text
+      };
+    }
+  }
+  return {data: found, raw: rawParts.join('\n')};
+}
+function renderRead(data, raw){
+  const labels = [
+    ['معرف البطاقة الداخلي','cardCode'],
+    ['الاسم','fullName'],
+    ['الرقم الوظيفي','employeeNo'],
+    ['الرقم الوطني','nationalId'],
+    ['المركز','center'],
+    ['التخصص','specialty'],
+    ['تاريخ الإصدار','issueDate']
+  ];
+  $('readFields').innerHTML = '';
+  labels.forEach(([label,key]) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'field';
+    const title = document.createElement('label');
+    title.textContent = label;
+    const value = document.createElement('div');
+    value.textContent = data && data[key] ? data[key] : '—';
+    value.style.cssText = 'padding:10px;background:#f3f7f5;border-radius:8px;min-height:38px';
+    wrap.append(title, value);
+    $('readFields').append(wrap);
+  });
+  if (raw){
+    const wrap = document.createElement('div');
+    wrap.className = 'field full';
+    const title = document.createElement('label');
+    title.textContent = 'محتوى إضافي';
+    const value = document.createElement('div');
+    value.textContent = raw;
+    value.style.cssText = 'padding:10px;background:#f3f7f5;border-radius:8px;white-space:pre-wrap';
+    wrap.append(title, value);
+    $('readFields').append(wrap);
+  }
+  $('readResult').classList.remove('hidden');
+}
+$('readBtn').addEventListener('click', async () => {
+  if (!requireNfc('readStatus') || scanActive) return;
+  try {
+    activeReader = new NDEFReader();
+    await activeReader.scan();
+    scanActive = true;
+    setStatus('readStatus', 'جاري البحث عن بطاقة... قرّب البطاقة من الهاتف.', 'good');
+    activeReader.onreading = event => {
+      const result = parseNdef(event);
+      if (!result.data){
+        setStatus('readStatus', 'تم اكتشاف البطاقة، لكن لم نعثر على بيانات قابلة للعرض.');
+        return;
+      }
+      renderRead(result.data, result.raw);
+      const dt = localDateTime();
+      logs.push({
+        cardCode: result.data.cardCode || 'غير متاح',
+        fullName: result.data.fullName || '',
+        employeeNo: result.data.employeeNo || '',
+        nationalId: $('storeNational').checked ? (result.data.nationalId || '') : '',
+        center: result.data.center || '',
+        specialty: result.data.specialty || '',
+        date: dt.date,
+        time: dt.time,
+        rawContent: result.raw || ''
+      });
+      saveLogs();
+      setStatus('readStatus', 'تمت القراءة وتسجيل العملية بتاريخ ' + dt.date + ' الساعة ' + dt.time + '.', 'good');
+    };
+    activeReader.onreadingerror = () => setStatus('readStatus', 'تعذرت قراءة محتوى البطاقة. أبعد البطاقة ثم قرّبها مرة أخرى.', 'error');
+  } catch (e) {
+    scanActive = false;
+    setStatus('readStatus', 'تعذر بدء القراءة: ' + (e.message || e), 'error');
+  }
+});
+$('stopBtn').addEventListener('click', () => {
+  if (activeReader && typeof activeReader.abort === 'function'){
+    try { activeReader.abort(); } catch (_) {}
+  }
+  activeReader = null;
+  scanActive = false;
+  setStatus('readStatus', 'تم إيقاف جلسة القراءة.');
+});
+
+function renderLogs(){
+  $('logCount').textContent = logs.length;
+  $('cardCount').textContent = new Set(logs.map(x => x.cardCode)).size;
+  const body = $('logBody');
+  body.innerHTML = '';
+  if (!logs.length){
+    body.innerHTML = '<tr><td colspan="9">لا توجد سجلات بعد.</td></tr>';
+    return;
+  }
+  logs.slice().reverse().forEach((r,i) => {
+    const tr = document.createElement('tr');
+    [logs.length-i,r.cardCode,r.fullName,r.employeeNo,r.nationalId,r.center,r.specialty,r.date,r.time].forEach(v => {
+      const td = document.createElement('td');
+      td.textContent = v == null ? '' : v;
+      tr.append(td);
+    });
+    body.append(tr);
+  });
+}
+function csvEscape(value){
+  return '"' + String(value == null ? '' : value).replace(/"/g,'""') + '"';
+}
+function download(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$('exportBtn').addEventListener('click', () => {
+  if (!logs.length){ alert('لا توجد سجلات لتصديرها.'); return; }
+  const headers = ['م','معرف البطاقة الداخلي','الاسم','الرقم الوظيفي','الرقم الوطني','المركز','التخصص','تاريخ القراءة','وقت القراءة','المحتوى الإضافي'];
+  const rows = logs.map((r,i) => [i+1,r.cardCode,r.fullName,r.employeeNo,r.nationalId,r.center,r.specialty,r.date,r.time,r.rawContent]);
+  const csv = '\uFEFF' + [headers,...rows].map(row => row.map(csvEscape).join(',')).join('\r\n');
+  download(new Blob([csv], {type:'text/csv;charset=utf-8'}), 'سجل_بطاقات_NFC.csv');
+});
+$('backupBtn').addEventListener('click', () => {
+  download(new Blob([JSON.stringify(logs,null,2)], {type:'application/json;charset=utf-8'}), 'نسخة_احتياطية_NFC.json');
+});
+$('deleteBtn').addEventListener('click', () => {
+  if (confirm('هل أنت متأكد من حذف جميع سجلات القراءة من هذا الهاتف؟')){
+    logs = [];
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    renderLogs();
+  }
+});
+renderLogs();
+</script>
+</body>
+</html>'writeStatus', 'جهّز البطاقة وقرّبها من ظهر الهاتف...');
   try {
     const jsonText = JSON.stringify(card);
     const bytes = new TextEncoder().encode(jsonText);
